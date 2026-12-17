@@ -178,6 +178,7 @@ func _ready():
 	env.fog_light_color=Color("081113")
 	cam.environment=env
 	add_child(cam)
+	cam.make_current()
 	cam.add_child(torch)
 	torch.spot_range=16
 	torch.spot_angle=32
@@ -207,19 +208,7 @@ func _ready():
 	l.light_energy=2.4
 	var layer=CanvasLayer.new()
 	add_child(layer)
-	var grain=ColorRect.new()
-	layer.add_child(grain)
-	grain.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	grain.material=ShaderMaterial.new()
-	grain.material.shader=Shader.new()
-	grain.material.shader.code="""
-shader_type canvas_item;
-void fragment(){
- float r=length(UV-vec2(.5));
- float dust=fract(sin(dot(floor(FRAGCOORD.xy)+floor(TIME*16.),vec2(12.9898,78.233)))*43758.5453);
- COLOR=vec4(.01,.013,.02,.55*smoothstep(.26,.71,r)+.055*dust+.035*sin(FRAGCOORD.y*2.1));
-}
-"""
+	veil.color=Color.TRANSPARENT
 	layer.add_child(veil)
 	veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for label in [hud,center,hint]:
@@ -230,6 +219,7 @@ void fragment(){
 		label.add_theme_font_size_override("font_size",20)
 		label.add_theme_constant_override("outline_size",5)
 		label.modulate=Color("d7e7db")
+	menu()
 	voice("hum",2)
 	voice("cry",1.1)
 	voice("beat",.45)
