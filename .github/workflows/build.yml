@@ -22,19 +22,19 @@ jobs:
           sudo install Godot_v4.5.1-stable_linux.x86_64 /usr/local/bin/godot
       - name: Build Windows
         run: |
-          mkdir -p ../win ../web
+          mkdir -p "$RUNNER_TEMP/win" "$RUNNER_TEMP/web"
           godot --headless --import
-          godot --headless --export-release "Windows Desktop" ../win/TheLastShift.exe
-          test -s ../win/TheLastShift.exe && test -s ../win/TheLastShift.pck
+          godot --headless --export-release "Windows Desktop" "$RUNNER_TEMP/win"/TheLastShift.exe
+          test -s "$RUNNER_TEMP/win"/TheLastShift.exe && test -s "$RUNNER_TEMP/win"/TheLastShift.pck
       - uses: actions/upload-artifact@v4
         with:
           name: TheLastShift-Windows
-          path: ../win/
+          path: ${{ runner.temp }}/win/
       - name: Build browser version
         run: |
-          godot --headless --export-release Web ../web/index.html
-          test -s ../web/index.html
+          godot --headless --export-release Web "$RUNNER_TEMP/web"/index.html
+          test -s "$RUNNER_TEMP/web"/index.html
       - uses: actions/upload-artifact@v4
         with:
           name: TheLastShift-Web
-          path: ../web/
+          path: ${{ runner.temp }}/web/
