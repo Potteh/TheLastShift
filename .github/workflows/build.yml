@@ -1,0 +1,40 @@
+name: Build The Last Shift
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Godot and templates
+        run: |
+          base=https://github.com/godotengine/godot/releases/download/4.5.1-stable
+          cd "$RUNNER_TEMP"
+          for file in Godot_v4.5.1-stable_linux.x86_64.zip Godot_v4.5.1-stable_export_templates.tpz SHA512-SUMS.txt; do
+            curl -fLsS --retry 3 "$base/$file" -o "$file"
+          done
+          sha512sum -c --ignore-missing SHA512-SUMS.txt
+          unzip -q '*.zip'
+          unzip -q '*.tpz'
+          mkdir -p ~/.local/share/godot/export_templates
+          mv templates ~/.local/share/godot/export_templates/4.5.1.stable
+          sudo install Godot_v4.5.1-stable_linux.x86_64 /usr/local/bin/godot
+      - name: Build Windows
+        run: |
+          mkdir -p ../win ../web
+          godot --headless --import
+          godot --headless --export-release "Windows Desktop" ../win/TheLastShift.exe
+          test -s ../win/TheLastShift.exe && test -s ../win/TheLastShift.pck
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TheLastShift-Windows
+          path: ../win/
+      - name: Build browser version
+        run: |
+          godot --headless --export-release Web ../web/index.html
+          test -s ../web/index.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TheLastShift-Web
+          path: ../web/
